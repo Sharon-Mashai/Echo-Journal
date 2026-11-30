@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
@@ -8,8 +7,8 @@ import {
   FastForwardIcon,
   PlayIcon,
   PauseIcon,
+  MoreVerticalIcon,
 } from "@hugeicons/core-free-icons";
-
 import type { SavedRecording } from "../types/recording";
 import { formatDuration } from "../utils/formatDuration";
 import { useShowAlert, useShowConfirm } from "../utils/showAlert";
@@ -296,7 +295,12 @@ function RecordingItem({
           accessibilityRole="button"
           accessibilityLabel="Recording options"
         >
-          <Text style={[styles.menuDots, { color: colors.primary }]}>â‹®</Text>
+          <HugeiconsIcon
+            icon={MoreVerticalIcon}
+            size={22}
+            color={colors.primary}
+            strokeWidth={2}
+          />
         </Pressable>
 
         {isMenuOpen && (
@@ -535,20 +539,20 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     zIndex: 10,
   },
-recordingList: {
-  gap: 12,
-  position: "relative",
-  zIndex: 20,
-},
-savedRecordingCard: {
-  borderRadius: 18,
-  padding: 15,
-  flexDirection: "row",
-  alignItems: "center",
-  borderWidth: 1,
-  position: "relative",
-  zIndex: 1,
-},
+  recordingList: {
+    gap: 12,
+    position: "relative",
+    zIndex: 20,
+  },
+  savedRecordingCard: {
+    borderRadius: 18,
+    padding: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    position: "relative",
+    zIndex: 1,
+  },
   savedRecordingCardOpen: {
     zIndex: 20,
     elevation: 20,
