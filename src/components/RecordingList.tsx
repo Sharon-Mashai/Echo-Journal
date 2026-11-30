@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
@@ -161,10 +162,6 @@ function RecordingItem({
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
     >
-      {isMenuOpen && (
-        <Pressable style={styles.cardDismissOverlay} onPress={onCloseMenu} />
-      )}
-
       <View style={styles.savedRecordingDetails}>
         {isEditing ? (
           <TextInput
@@ -299,7 +296,7 @@ function RecordingItem({
           accessibilityRole="button"
           accessibilityLabel="Recording options"
         >
-          <Text style={[styles.menuDots, { color: colors.primary }]}>⋮</Text>
+          <Text style={[styles.menuDots, { color: colors.primary }]}>â‹®</Text>
         </Pressable>
 
         {isMenuOpen && (
@@ -538,24 +535,23 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     zIndex: 10,
   },
-  recordingList: {
-    gap: 12,
-  },
-  savedRecordingCard: {
-    borderRadius: 18,
-    padding: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    zIndex: 1,
-  },
+recordingList: {
+  gap: 12,
+  position: "relative",
+  zIndex: 20,
+},
+savedRecordingCard: {
+  borderRadius: 18,
+  padding: 15,
+  flexDirection: "row",
+  alignItems: "center",
+  borderWidth: 1,
+  position: "relative",
+  zIndex: 1,
+},
   savedRecordingCardOpen: {
     zIndex: 20,
     elevation: 20,
-  },
-  cardDismissOverlay: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 2,
   },
   savedRecordingDetails: {
     flex: 1,
