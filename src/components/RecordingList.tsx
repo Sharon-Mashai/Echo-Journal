@@ -8,6 +8,8 @@ import {
   PlayIcon,
   PauseIcon,
   MoreVerticalIcon,
+  Mic01Icon,
+  Search01Icon,
 } from "@hugeicons/core-free-icons";
 import type { SavedRecording } from "../types/recording";
 import { formatDuration } from "../utils/formatDuration";
@@ -414,9 +416,12 @@ export default function RecordingList({
             { backgroundColor: colors.primarySoft },
           ]}
         >
-          <Text style={[styles.emptyIcon, { color: colors.primaryLight }]}>
-            Your recordings
-          </Text>
+          <HugeiconsIcon
+            icon={Mic01Icon}
+            size={27}
+            color={colors.primaryLight}
+            strokeWidth={1.8}
+          />
         </View>
 
         <Text style={[styles.emptyTitle, { color: colors.secondaryText }]}>
@@ -457,9 +462,24 @@ export default function RecordingList({
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
+          <View
+            style={[
+              styles.emptyIconCircle,
+              { backgroundColor: colors.primarySoft },
+            ]}
+          >
+            <HugeiconsIcon
+              icon={Search01Icon}
+              size={27}
+              color={colors.primaryLight}
+              strokeWidth={1.8}
+            />
+          </View>
+
           <Text style={[styles.emptyTitle, { color: colors.secondaryText }]}>
             No recordings found
           </Text>
+
           <Text style={[styles.emptyDescription, { color: colors.mutedText }]}>
             Try searching with a different name.
           </Text>
@@ -517,10 +537,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
-  },
-  emptyIcon: {
-    fontSize: 10,
-    textAlign: "center",
   },
   emptyTitle: {
     fontSize: 15,
