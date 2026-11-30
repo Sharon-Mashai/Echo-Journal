@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { HeartIcon } from "@hugeicons/core-free-icons";
 
 type CustomAlertContextType = {
   showAlert: (title: string, message: string) => void;
@@ -75,7 +77,7 @@ export function CustomAlertProvider({ children }: CustomAlertProviderProps) {
         <View style={styles.overlay}>
           <View style={styles.alertCard}>
             <View style={styles.iconCircle}>
-              <Text style={styles.icon}>♡</Text>
+              <HugeiconsIcon icon={HeartIcon} size={27} color="#907BA6" />
             </View>
 
             <Text style={styles.title}>{title}</Text>
@@ -153,10 +155,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 17,
-  },
-  icon: {
-    fontSize: 27,
-    color: "#907BA6",
   },
   title: {
     fontSize: 19,

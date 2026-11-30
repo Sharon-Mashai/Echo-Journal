@@ -49,7 +49,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View>
             <Text style={[styles.appName, { color: colors.text }]}>
-              echo journal
+              Echo journal
             </Text>
             <Text style={[styles.headerSubtitle, { color: colors.subtitle }]}>
               Your voice, your moments.

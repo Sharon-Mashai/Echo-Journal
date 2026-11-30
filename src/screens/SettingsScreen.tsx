@@ -1,4 +1,3 @@
-
 import {
   SafeAreaView,
   ScrollView,
@@ -7,6 +6,8 @@ import {
   Pressable,
   View,
 } from "react-native";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { ArrowLeft01Icon, HeartIcon } from "@hugeicons/core-free-icons";
 
 import {
   useSettings,
@@ -51,19 +52,22 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
 
   const speedOptions: PlaybackSpeed[] = [0.5, 1, 1.5, 2];
 
-  const themeOptions: { label: string; value: AppTheme; description: string }[] =
-    [
-      {
-        label: "Light mode",
-        value: "light",
-        description: "Keep the warm, light appearance.",
-      },
-      {
-        label: "Dark mode",
-        value: "dark",
-        description: "A darker appearance that's comfortable in low light.",
-      },
-    ];
+  const themeOptions: {
+    label: string;
+    value: AppTheme;
+    description: string;
+  }[] = [
+    {
+      label: "Light mode",
+      value: "light",
+      description: "Keep the warm, light appearance.",
+    },
+    {
+      label: "Dark mode",
+      value: "dark",
+      description: "A darker appearance that's comfortable in low light.",
+    },
+  ];
 
   return (
     <SafeAreaView
@@ -74,9 +78,17 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <Pressable onPress={onBack} style={styles.backButton}>
-          <Text style={[styles.backText, { color: colors.primary }]}>
-            ‹ Back
-          </Text>
+          <View style={styles.backButtonContent}>
+            <HugeiconsIcon
+              icon={ArrowLeft01Icon}
+              size={18}
+              color={colors.primary}
+              strokeWidth={2}
+            />
+            <Text style={[styles.backText, { color: colors.primary }]}>
+              Back
+            </Text>
+          </View>
         </Pressable>
 
         <View style={styles.heading}>
@@ -90,9 +102,7 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Appearance
           </Text>
-          <Text
-            style={[styles.sectionDescription, { color: colors.subtitle }]}
-          >
+          <Text style={[styles.sectionDescription, { color: colors.subtitle }]}>
             Choose how Echo Journal looks.
           </Text>
 
@@ -117,7 +127,10 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
               >
                 <View style={styles.optionTextContainer}>
                   <Text
-                    style={[styles.optionTitle, { color: colors.secondaryText }]}
+                    style={[
+                      styles.optionTitle,
+                      { color: colors.secondaryText },
+                    ]}
                   >
                     {option.label}
                   </Text>
@@ -159,9 +172,7 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Recording quality
           </Text>
-          <Text
-            style={[styles.sectionDescription, { color: colors.subtitle }]}
-          >
+          <Text style={[styles.sectionDescription, { color: colors.subtitle }]}>
             Choose the audio quality for your voice notes.
           </Text>
 
@@ -186,7 +197,10 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
               >
                 <View style={styles.optionTextContainer}>
                   <Text
-                    style={[styles.optionTitle, { color: colors.secondaryText }]}
+                    style={[
+                      styles.optionTitle,
+                      { color: colors.secondaryText },
+                    ]}
                   >
                     {option.label}
                   </Text>
@@ -228,9 +242,7 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Playback speed
           </Text>
-          <Text
-            style={[styles.sectionDescription, { color: colors.subtitle }]}
-          >
+          <Text style={[styles.sectionDescription, { color: colors.subtitle }]}>
             Choose how quickly your recordings play.
           </Text>
 
@@ -270,9 +282,17 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
           </View>
         </View>
 
-        <Text style={[styles.footer, { color: colors.footer }]}>
-          Made for your moments ♡
-        </Text>
+        <View style={styles.footerContainer}>
+          <Text style={[styles.footer, { color: colors.footer }]}>
+            Made for your moments
+          </Text>
+          <HugeiconsIcon
+            icon={HeartIcon}
+            size={12}
+            color={colors.footer}
+            strokeWidth={1.8}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -294,6 +314,11 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingVertical: 8,
     paddingRight: 12,
+  },
+  backButtonContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
   },
   backText: {
     fontSize: 14,
@@ -373,9 +398,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
+  footerContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 12,
+  },
   footer: {
     fontSize: 11,
     textAlign: "center",
-    marginTop: 12,
   },
 });
