@@ -1,11 +1,24 @@
-﻿import { StatusBar } from "expo-status-bar";
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+﻿import { useState } from "react";
+import {
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+} from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { Settings01Icon } from "@hugeicons/core-free-icons";
 
 import RecordingCard from "../components/RecordingCard";
 import RecordingList from "../components/RecordingList";
 import { useAudioRecording } from "../hooks/useAudioRecording";
+import SettingsScreen from "./SettingsScreen";
 
 export default function HomeScreen() {
+  const [showSettings, setShowSettings] = useState(false);
+
   const {
     recordings,
     isProcessing,
@@ -14,6 +27,10 @@ export default function HomeScreen() {
     handleRenameRecording,
     handleDeleteRecording,
   } = useAudioRecording();
+
+  if (showSettings) {
+    return <SettingsScreen onBack={() => setShowSettings(false)} />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -30,9 +47,19 @@ export default function HomeScreen() {
             <Text style={styles.headerSubtitle}>Your voice, your moments.</Text>
           </View>
 
-          <View style={styles.profileCircle}>
-            <Text style={styles.profileInitial}>E</Text>
-          </View>
+          <Pressable
+            style={styles.profileCircle}
+            onPress={() => setShowSettings(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Open settings"
+          >
+            <HugeiconsIcon
+              icon={Settings01Icon}
+              size={23}
+              color="#76628B"
+              strokeWidth={1.8}
+            />
+          </Pressable>
         </View>
 
         {/* Welcome section */}
@@ -122,11 +149,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#E9E2F0",
     justifyContent: "center",
     alignItems: "center",
-  },
-  profileInitial: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#76628B",
   },
   welcomeSection: {
     marginBottom: 28,

@@ -1,12 +1,5 @@
-
-import { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import {
@@ -19,6 +12,7 @@ import {
 import type { SavedRecording } from "../types/recording";
 import { formatDuration } from "../utils/formatDuration";
 import { useShowAlert, useShowConfirm } from "../utils/showAlert";
+import { useSettings } from "../contexts/SettingsContext";
 
 type RecordingListProps = {
   recordings: SavedRecording[];
@@ -28,12 +22,14 @@ type RecordingListProps = {
 
 type RecordingItemProps = {
   recording: SavedRecording;
+  playbackSpeed: number;
   onRenameRecording: (recordingId: string, newTitle: string) => Promise<void>;
   onDeleteRecording: (recordingId: string) => Promise<void>;
 };
 
 function RecordingItem({
   recording,
+  playbackSpeed,
   onRenameRecording,
   onDeleteRecording,
 }: RecordingItemProps) {
@@ -52,6 +48,10 @@ function RecordingItem({
   const duration = playerStatus.duration || recording.duration / 1000;
 
   const progress = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
+
+  useEffect(() => {
+    player.setPlaybackRate(playbackSpeed);
+  }, [player, playbackSpeed]);
 
   const handlePlayback = () => {
     if (isPlaying) {
@@ -147,9 +147,7 @@ function RecordingItem({
         <Pressable
           style={styles.progressTrack}
           onPress={handleProgressPress}
-          onLayout={(event) =>
-            setProgressWidth(event.nativeEvent.layout.width)
-          }
+          onLayout={(event) => setProgressWidth(event.nativeEvent.layout.width)}
           accessibilityRole="adjustable"
           accessibilityLabel="Recording playback position"
         >
@@ -188,7 +186,9 @@ function RecordingItem({
             style={styles.playButton}
             onPress={handlePlayback}
             accessibilityRole="button"
-            accessibilityLabel={isPlaying ? "Pause recording" : "Play recording"}
+            accessibilityLabel={
+              isPlaying ? "Pause recording" : "Play recording"
+            }
           >
             <HugeiconsIcon
               icon={isPlaying ? PauseIcon : PlayIcon}
@@ -259,6 +259,7 @@ export default function RecordingList({
   onDeleteRecording,
 }: RecordingListProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const { playbackSpeed } = useSettings();
 
   const filteredRecordings = recordings.filter((recording) =>
     recording.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
@@ -306,6 +307,7 @@ export default function RecordingList({
             <RecordingItem
               key={recording.id}
               recording={recording}
+              playbackSpeed={playbackSpeed}
               onRenameRecording={onRenameRecording}
               onDeleteRecording={onDeleteRecording}
             />

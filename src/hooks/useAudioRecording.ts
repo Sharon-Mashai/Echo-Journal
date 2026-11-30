@@ -11,6 +11,7 @@ import {
 } from "expo-audio";
 
 import type { SavedRecording } from "../types/recording";
+import { useSettings } from "../contexts/SettingsContext";
 import {
   deleteWebAudio,
   getWebAudio,
@@ -22,6 +23,7 @@ const RECORDINGS_STORAGE_KEY = "@echo_journal/recordings";
 
 export function useAudioRecording() {
   const showAlert = useShowAlert();
+  const { recordingQuality, isSettingsLoading } = useSettings();
 
   const [recordings, setRecordings] = useState<SavedRecording[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -92,6 +94,10 @@ export function useAudioRecording() {
   }, []);
 
   const handleStartRecording = async () => {
+    if (isSettingsLoading) {
+      return;
+    }
+
     try {
       setIsProcessing(true);
 
@@ -110,7 +116,12 @@ export function useAudioRecording() {
         allowsRecording: true,
       });
 
-      await audioRecorder.prepareToRecordAsync();
+      const selectedPreset =
+        recordingQuality === "high"
+          ? RecordingPresets.HIGH_QUALITY
+          : RecordingPresets.LOW_QUALITY;
+
+      await audioRecorder.prepareToRecordAsync(selectedPreset);
       audioRecorder.record();
     } catch (error) {
       console.error("Could not start recording:", error);
@@ -272,7 +283,7 @@ export function useAudioRecording() {
 
   return {
     recordings,
-    isProcessing: isProcessing || isLoadingRecordings,
+    isProcessing: isProcessing || isLoadingRecordings || isSettingsLoading,
     recorderState,
     handleRecordingButton,
     handleRenameRecording,
