@@ -1,6 +1,20 @@
+
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import {
+  RewindIcon,
+  FastForwardIcon,
+  PlayIcon,
+  PauseIcon,
+} from "@hugeicons/core-free-icons";
 
 import type { SavedRecording } from "../types/recording";
 import { formatDuration } from "../utils/formatDuration";
@@ -31,6 +45,7 @@ function RecordingItem({
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(recording.title);
+  const [progressWidth, setProgressWidth] = useState(0);
 
   const isPlaying = playerStatus.playing;
   const currentTime = playerStatus.currentTime ?? 0;
@@ -43,11 +58,35 @@ function RecordingItem({
       player.pause();
     } else {
       if (playerStatus.didJustFinish) {
-        player.seekTo(0);
+        void player.seekTo(0);
       }
 
       player.play();
     }
+  };
+
+  const handleSeek = (seconds: number) => {
+    const newTime = Math.max(0, Math.min(seconds, duration));
+    void player.seekTo(newTime);
+  };
+
+  const handleRewind = () => {
+    handleSeek(currentTime - 15);
+  };
+
+  const handleFastForward = () => {
+    handleSeek(currentTime + 15);
+  };
+
+  const handleProgressPress = (event: any) => {
+    if (progressWidth <= 0 || duration <= 0) {
+      return;
+    }
+
+    const position = event.nativeEvent.locationX;
+    const percentage = Math.max(0, Math.min(position / progressWidth, 1));
+
+    handleSeek(percentage * duration);
   };
 
   const handleSaveRename = async () => {
@@ -88,17 +127,6 @@ function RecordingItem({
 
   return (
     <View style={styles.savedRecordingCard}>
-      <Pressable
-        style={styles.playButton}
-        onPress={handlePlayback}
-        accessibilityRole="button"
-        accessibilityLabel={isPlaying ? "Pause recording" : "Play recording"}
-      >
-        <Text style={styles.playButtonSymbol}>
-          {isPlaying ? "ÃƒÂ¢Ã¢â‚¬Â¦Ã‚Â¡" : "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¶"}
-        </Text>
-      </Pressable>
-
       <View style={styles.savedRecordingDetails}>
         {isEditing ? (
           <TextInput
@@ -116,10 +144,74 @@ function RecordingItem({
 
         <Text style={styles.savedRecordingDate}>{recording.date}</Text>
 
-        <View style={styles.progressTrack}>
+        <Pressable
+          style={styles.progressTrack}
+          onPress={handleProgressPress}
+          onLayout={(event) =>
+            setProgressWidth(event.nativeEvent.layout.width)
+          }
+          accessibilityRole="adjustable"
+          accessibilityLabel="Recording playback position"
+        >
           <View
             style={[styles.progressFill, { width: `${progress * 100}%` }]}
           />
+        </Pressable>
+
+        <View style={styles.timeRow}>
+          <Text style={styles.playbackTime}>
+            {formatDuration(currentTime * 1000)}
+          </Text>
+
+          <Text style={styles.playbackTime}>
+            {formatDuration(duration * 1000)}
+          </Text>
+        </View>
+
+        <View style={styles.playbackControls}>
+          <Pressable
+            style={styles.skipButton}
+            onPress={handleRewind}
+            accessibilityRole="button"
+            accessibilityLabel="Rewind 15 seconds"
+          >
+            <HugeiconsIcon
+              icon={RewindIcon}
+              size={27}
+              color="#76618C"
+              strokeWidth={2}
+            />
+            <Text style={styles.skipLabel}>15</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.playButton}
+            onPress={handlePlayback}
+            accessibilityRole="button"
+            accessibilityLabel={isPlaying ? "Pause recording" : "Play recording"}
+          >
+            <HugeiconsIcon
+              icon={isPlaying ? PauseIcon : PlayIcon}
+              size={27}
+              color="#FFFFFF"
+              strokeWidth={2}
+            />
+          </Pressable>
+
+          <Pressable
+            style={styles.skipButton}
+            onPress={handleFastForward}
+            accessibilityRole="button"
+            accessibilityLabel="Fast-forward 15 seconds"
+          >
+            <HugeiconsIcon
+              icon={FastForwardIcon}
+              size={27}
+              color="#76618C"
+              strokeWidth={2}
+            />
+            <Text style={styles.skipLabel}>15</Text>
+          </Pressable>
         </View>
 
         {isEditing ? (
@@ -176,7 +268,7 @@ export default function RecordingList({
     return (
       <View style={styles.emptyCard}>
         <View style={styles.emptyIconCircle}>
-          <Text style={styles.emptyIcon}>ÃƒÂ¢Ã¢â€žÂ¢Ã‚Â«</Text>
+          <Text style={styles.emptyIcon}>Your recordings</Text>
         </View>
 
         <Text style={styles.emptyTitle}>Your story starts here</Text>
@@ -255,8 +347,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyIcon: {
-    fontSize: 27,
+    fontSize: 10,
     color: "#907BA6",
+    textAlign: "center",
   },
   emptyTitle: {
     fontSize: 15,
@@ -282,21 +375,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#F0ECEF",
   },
-  playButton: {
-    width: 43,
-    height: 43,
-    borderRadius: 14,
-    backgroundColor: "#F2EDF5",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  playButtonSymbol: {
-    fontSize: 18,
-    color: "#907BA6",
-  },
   savedRecordingDetails: {
     flex: 1,
-    marginLeft: 12,
   },
   savedRecordingTitle: {
     fontSize: 13,
@@ -318,16 +398,55 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   progressTrack: {
-    height: 4,
+    height: 6,
     backgroundColor: "#F0ECEF",
     borderRadius: 4,
-    marginTop: 8,
+    marginTop: 14,
     overflow: "hidden",
   },
   progressFill: {
-    height: 4,
+    height: 6,
     backgroundColor: "#907BA6",
     borderRadius: 4,
+  },
+  timeRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 7,
+  },
+  playbackTime: {
+    fontSize: 10,
+    color: "#99919B",
+  },
+  playbackControls: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 38,
+    marginTop: 20,
+    marginBottom: 12,
+  },
+  skipButton: {
+    width: 42,
+    height: 42,
+    justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
+  },
+  skipLabel: {
+    position: "absolute",
+    fontSize: 8,
+    fontWeight: "700",
+    color: "#76618C",
+    top: 16,
+  },
+  playButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#76618C",
+    justifyContent: "center",
+    alignItems: "center",
   },
   editActions: {
     flexDirection: "row",
@@ -360,9 +479,6 @@ const styles = StyleSheet.create({
     color: "#99919B",
   },
   savedRecordingDuration: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#76618C",
-    marginLeft: 8,
+    display: "none",
   },
 });
