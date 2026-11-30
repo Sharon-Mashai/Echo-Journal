@@ -85,11 +85,11 @@ function RecordingItem({
   };
 
   const handleRewind = () => {
-    handleSeek(currentTime - 15);
+    handleSeek(currentTime - 10);
   };
 
   const handleFastForward = () => {
-    handleSeek(currentTime + 15);
+    handleSeek(currentTime + 10);
   };
 
   const handleProgressPress = (event: any) => {
@@ -234,7 +234,7 @@ function RecordingItem({
             style={styles.skipButton}
             onPress={handleRewind}
             accessibilityRole="button"
-            accessibilityLabel="Rewind 15 seconds"
+            accessibilityLabel="Rewind 10 seconds"
           >
             <HugeiconsIcon
               icon={RewindIcon}
@@ -242,9 +242,6 @@ function RecordingItem({
               color={colors.primary}
               strokeWidth={2}
             />
-            <Text style={[styles.skipLabel, { color: colors.primary }]}>
-              15
-            </Text>
           </Pressable>
 
           <Pressable
@@ -267,7 +264,7 @@ function RecordingItem({
             style={styles.skipButton}
             onPress={handleFastForward}
             accessibilityRole="button"
-            accessibilityLabel="Fast-forward 15 seconds"
+            accessibilityLabel="Fast-forward 10 seconds"
           >
             <HugeiconsIcon
               icon={FastForwardIcon}
@@ -275,9 +272,6 @@ function RecordingItem({
               color={colors.primary}
               strokeWidth={2}
             />
-            <Text style={[styles.skipLabel, { color: colors.primary }]}>
-              15
-            </Text>
           </Pressable>
         </View>
 
@@ -540,10 +534,10 @@ const styles = StyleSheet.create({
   recordingListContainer: {
     position: "relative",
   },
-outsideDismissOverlay: {
-  ...StyleSheet.absoluteFill,
-  zIndex: 10,
-},
+  outsideDismissOverlay: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 10,
+  },
   recordingList: {
     gap: 12,
   },
@@ -559,10 +553,10 @@ outsideDismissOverlay: {
     zIndex: 20,
     elevation: 20,
   },
-cardDismissOverlay: {
-  ...StyleSheet.absoluteFill,
-  zIndex: 2,
-},
+  cardDismissOverlay: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 2,
+  },
   savedRecordingDetails: {
     flex: 1,
     minWidth: 0,
@@ -682,12 +676,6 @@ cardDismissOverlay: {
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
-  },
-  skipLabel: {
-    position: "absolute",
-    fontSize: 8,
-    fontWeight: "700",
-    top: 16,
   },
   playButton: {
     width: 48,
