@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Settings01Icon } from "@hugeicons/core-free-icons";
+import { Settings01Icon, HeartIcon } from "@hugeicons/core-free-icons";
 
 import RecordingCard from "../components/RecordingCard";
 import RecordingList from "../components/RecordingList";
@@ -130,9 +130,17 @@ export default function HomeScreen() {
         />
 
         {/* Footer */}
-        <Text style={[styles.footer, { color: colors.footer }]}>
-          Made for your moments ♡
-        </Text>
+        <View style={styles.footerContainer}>
+          <Text style={[styles.footer, { color: colors.footer }]}>
+            Made for your moments
+          </Text>
+          <HugeiconsIcon
+            icon={HeartIcon}
+            size={12}
+            color={colors.footer}
+            strokeWidth={1.8}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -218,9 +226,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
+  footerContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 30,
+  },
   footer: {
     fontSize: 11,
     textAlign: "center",
-    marginTop: 30,
   },
 });
