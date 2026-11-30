@@ -20,10 +20,15 @@ type RecordingListProps = {
   onDeleteRecording: (recordingId: string) => Promise<void>;
 };
 
+type PlaybackSpeed = 0.5 | 1 | 1.5 | 2;
+
 type RecordingItemProps = {
   recording: SavedRecording;
-  playbackSpeed: number;
+  playbackSpeed: PlaybackSpeed;
   theme: "light" | "dark";
+  isMenuOpen: boolean;
+  onToggleMenu: (recordingId: string) => void;
+  onCloseMenu: () => void;
   onRenameRecording: (recordingId: string, newTitle: string) => Promise<void>;
   onDeleteRecording: (recordingId: string) => Promise<void>;
 };
@@ -32,6 +37,9 @@ function RecordingItem({
   recording,
   playbackSpeed,
   theme,
+  isMenuOpen,
+  onToggleMenu,
+  onCloseMenu,
   onRenameRecording,
   onDeleteRecording,
 }: RecordingItemProps) {
@@ -44,6 +52,8 @@ function RecordingItem({
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(recording.title);
   const [progressWidth, setProgressWidth] = useState(0);
+  const [selectedSpeed, setSelectedSpeed] =
+    useState<PlaybackSpeed>(playbackSpeed);
 
   const colors = themeColors[theme];
 
@@ -54,8 +64,8 @@ function RecordingItem({
   const progress = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
 
   useEffect(() => {
-    player.setPlaybackRate(playbackSpeed);
-  }, [player, playbackSpeed]);
+    player.setPlaybackRate(selectedSpeed);
+  }, [player, selectedSpeed]);
 
   const handlePlayback = () => {
     if (isPlaying) {
@@ -103,11 +113,13 @@ function RecordingItem({
 
     if (trimmedTitle === recording.title) {
       setIsEditing(false);
+      onCloseMenu();
       return;
     }
 
     await onRenameRecording(recording.id, trimmedTitle);
     setIsEditing(false);
+    onCloseMenu();
   };
 
   const handleCancelRename = () => {
@@ -116,6 +128,8 @@ function RecordingItem({
   };
 
   const handleDelete = () => {
+    onCloseMenu();
+
     showConfirm(
       "Delete recording?",
       `Are you sure you want to delete "${recording.title}"? This cannot be undone.`,
@@ -129,13 +143,28 @@ function RecordingItem({
     );
   };
 
+  const handleEdit = () => {
+    setEditedTitle(recording.title);
+    setIsEditing(true);
+    onCloseMenu();
+  };
+
+  const handleSpeedChange = (speed: PlaybackSpeed) => {
+    setSelectedSpeed(speed);
+  };
+
   return (
     <View
       style={[
         styles.savedRecordingCard,
+        isMenuOpen && styles.savedRecordingCardOpen,
         { backgroundColor: colors.surface, borderColor: colors.border },
       ]}
     >
+      {isMenuOpen && (
+        <Pressable style={styles.cardDismissOverlay} onPress={onCloseMenu} />
+      )}
+
       <View style={styles.savedRecordingDetails}>
         {isEditing ? (
           <TextInput
@@ -266,26 +295,80 @@ function RecordingItem({
               </Text>
             </Pressable>
           </View>
-        ) : (
-          <View style={styles.recordingActions}>
-            <Pressable
-              onPress={() => {
-                setEditedTitle(recording.title);
-                setIsEditing(true);
-              }}
-            >
-              <Text style={[styles.editButton, { color: colors.primaryLight }]}>
-                Edit name
+        ) : null}
+      </View>
+
+      <View style={styles.menuContainer}>
+        <Pressable
+          style={[styles.menuButton, { backgroundColor: colors.primarySoft }]}
+          onPress={() => onToggleMenu(recording.id)}
+          accessibilityRole="button"
+          accessibilityLabel="Recording options"
+        >
+          <Text style={[styles.menuDots, { color: colors.primary }]}>⋮</Text>
+        </Pressable>
+
+        {isMenuOpen && (
+          <View
+            style={[
+              styles.menuPanel,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Pressable style={styles.menuItem} onPress={handleEdit}>
+              <Text style={[styles.menuItemText, { color: colors.text }]}>
+                Rename
               </Text>
             </Pressable>
 
-            <Pressable
-              onPress={handleDelete}
-              accessibilityRole="button"
-              accessibilityLabel={`Delete ${recording.title}`}
-            >
-              <Text style={styles.deleteButton}>Delete</Text>
+            <View
+              style={[styles.menuDivider, { backgroundColor: colors.border }]}
+            />
+
+            <Pressable style={styles.menuItem} onPress={handleDelete}>
+              <Text style={styles.menuDeleteText}>Delete</Text>
             </Pressable>
+
+            <View
+              style={[styles.menuDivider, { backgroundColor: colors.border }]}
+            />
+
+            <Text style={[styles.menuHeading, { color: colors.mutedText }]}>
+              Playback speed
+            </Text>
+
+            <View style={styles.speedOptions}>
+              {([0.5, 1, 1.5, 2] as PlaybackSpeed[]).map((speed) => (
+                <Pressable
+                  key={speed}
+                  style={[
+                    styles.speedOption,
+                    {
+                      backgroundColor:
+                        selectedSpeed === speed
+                          ? colors.primary
+                          : colors.primarySoft,
+                    },
+                  ]}
+                  onPress={() => handleSpeedChange(speed)}
+                >
+                  <Text
+                    style={[
+                      styles.speedOptionText,
+                      {
+                        color:
+                          selectedSpeed === speed ? "#FFFFFF" : colors.text,
+                      },
+                    ]}
+                  >
+                    {speed}x
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
         )}
       </View>
@@ -303,12 +386,24 @@ export default function RecordingList({
   onDeleteRecording,
 }: RecordingListProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
   const { playbackSpeed, theme } = useSettings();
   const colors = themeColors[theme];
 
   const filteredRecordings = recordings.filter((recording) =>
     recording.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
+
+  const handleToggleMenu = (recordingId: string) => {
+    setOpenMenuId((currentId) =>
+      currentId === recordingId ? null : recordingId,
+    );
+  };
+
+  const handleCloseMenu = () => {
+    setOpenMenuId(null);
+  };
 
   if (recordings.length === 0) {
     return (
@@ -375,17 +470,29 @@ export default function RecordingList({
           </Text>
         </View>
       ) : (
-        <View style={styles.recordingList}>
-          {filteredRecordings.map((recording) => (
-            <RecordingItem
-              key={recording.id}
-              recording={recording}
-              playbackSpeed={playbackSpeed}
-              theme={theme}
-              onRenameRecording={onRenameRecording}
-              onDeleteRecording={onDeleteRecording}
+        <View style={styles.recordingListContainer}>
+          {openMenuId !== null && (
+            <Pressable
+              style={styles.outsideDismissOverlay}
+              onPress={handleCloseMenu}
             />
-          ))}
+          )}
+
+          <View style={styles.recordingList}>
+            {filteredRecordings.map((recording) => (
+              <RecordingItem
+                key={recording.id}
+                recording={recording}
+                playbackSpeed={playbackSpeed}
+                theme={theme}
+                isMenuOpen={openMenuId === recording.id}
+                onToggleMenu={handleToggleMenu}
+                onCloseMenu={handleCloseMenu}
+                onRenameRecording={onRenameRecording}
+                onDeleteRecording={onDeleteRecording}
+              />
+            ))}
+          </View>
         </View>
       )}
     </View>
@@ -430,6 +537,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 8,
   },
+  recordingListContainer: {
+    position: "relative",
+  },
+outsideDismissOverlay: {
+  ...StyleSheet.absoluteFill,
+  zIndex: 10,
+},
   recordingList: {
     gap: 12,
   },
@@ -439,9 +553,87 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
+    zIndex: 1,
   },
+  savedRecordingCardOpen: {
+    zIndex: 20,
+    elevation: 20,
+  },
+cardDismissOverlay: {
+  ...StyleSheet.absoluteFill,
+  zIndex: 2,
+},
   savedRecordingDetails: {
     flex: 1,
+    minWidth: 0,
+  },
+  menuContainer: {
+    width: 34,
+    alignSelf: "stretch",
+    position: "relative",
+    zIndex: 30,
+    marginLeft: 8,
+  },
+  menuButton: {
+    width: 30,
+    height: 32,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  menuDots: {
+    fontSize: 23,
+    lineHeight: 26,
+    fontWeight: "700",
+  },
+  menuPanel: {
+    position: "absolute",
+    top: 36,
+    right: 0,
+    width: 145,
+    padding: 7,
+    borderWidth: 1,
+    borderRadius: 10,
+    zIndex: 30,
+    elevation: 30,
+  },
+  menuItem: {
+    paddingVertical: 7,
+    paddingHorizontal: 5,
+  },
+  menuItemText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  menuDeleteText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#B65E72",
+  },
+  menuDivider: {
+    height: 1,
+    marginVertical: 3,
+  },
+  menuHeading: {
+    fontSize: 9,
+    fontWeight: "600",
+    marginTop: 4,
+    marginBottom: 6,
+    paddingHorizontal: 5,
+  },
+  speedOptions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 4,
+  },
+  speedOption: {
+    paddingHorizontal: 7,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
+  speedOptionText: {
+    fontSize: 10,
+    fontWeight: "700",
   },
   savedRecordingTitle: {
     fontSize: 13,
@@ -508,21 +700,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 16,
     marginTop: 9,
-  },
-  recordingActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    marginTop: 8,
-  },
-  editButton: {
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  deleteButton: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#B65E72",
   },
   saveButton: {
     fontSize: 11,
