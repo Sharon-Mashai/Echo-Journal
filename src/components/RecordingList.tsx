@@ -12,7 +12,7 @@ import {
 import type { SavedRecording } from "../types/recording";
 import { formatDuration } from "../utils/formatDuration";
 import { useShowAlert, useShowConfirm } from "../utils/showAlert";
-import { useSettings } from "../contexts/SettingsContext";
+import { useSettings, themeColors } from "../contexts/SettingsContext";
 
 type RecordingListProps = {
   recordings: SavedRecording[];
@@ -23,6 +23,7 @@ type RecordingListProps = {
 type RecordingItemProps = {
   recording: SavedRecording;
   playbackSpeed: number;
+  theme: "light" | "dark";
   onRenameRecording: (recordingId: string, newTitle: string) => Promise<void>;
   onDeleteRecording: (recordingId: string) => Promise<void>;
 };
@@ -30,6 +31,7 @@ type RecordingItemProps = {
 function RecordingItem({
   recording,
   playbackSpeed,
+  theme,
   onRenameRecording,
   onDeleteRecording,
 }: RecordingItemProps) {
@@ -42,6 +44,8 @@ function RecordingItem({
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(recording.title);
   const [progressWidth, setProgressWidth] = useState(0);
+
+  const colors = themeColors[theme];
 
   const isPlaying = playerStatus.playing;
   const currentTime = playerStatus.currentTime ?? 0;
@@ -126,42 +130,72 @@ function RecordingItem({
   };
 
   return (
-    <View style={styles.savedRecordingCard}>
+    <View
+      style={[
+        styles.savedRecordingCard,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+    >
       <View style={styles.savedRecordingDetails}>
         {isEditing ? (
           <TextInput
-            style={styles.titleInput}
+            style={[
+              styles.titleInput,
+              {
+                color: colors.secondaryText,
+                borderColor: colors.inputBorder,
+                backgroundColor: colors.background,
+              },
+            ]}
             value={editedTitle}
             onChangeText={setEditedTitle}
             placeholder="Enter recording name"
-            placeholderTextColor="#AAA1AE"
+            placeholderTextColor={colors.mutedText}
             maxLength={50}
             autoFocus
           />
         ) : (
-          <Text style={styles.savedRecordingTitle}>{recording.title}</Text>
+          <Text
+            style={[
+              styles.savedRecordingTitle,
+              { color: colors.secondaryText },
+            ]}
+          >
+            {recording.title}
+          </Text>
         )}
 
-        <Text style={styles.savedRecordingDate}>{recording.date}</Text>
+        <Text style={[styles.savedRecordingDate, { color: colors.mutedText }]}>
+          {recording.date}
+        </Text>
 
         <Pressable
-          style={styles.progressTrack}
+          style={[
+            styles.progressTrack,
+            { backgroundColor: colors.progressTrack },
+          ]}
           onPress={handleProgressPress}
           onLayout={(event) => setProgressWidth(event.nativeEvent.layout.width)}
           accessibilityRole="adjustable"
           accessibilityLabel="Recording playback position"
         >
           <View
-            style={[styles.progressFill, { width: `${progress * 100}%` }]}
+            style={[
+              styles.progressFill,
+              {
+                width: `${progress * 100}%`,
+                backgroundColor: colors.primaryLight,
+              },
+            ]}
           />
         </Pressable>
 
         <View style={styles.timeRow}>
-          <Text style={styles.playbackTime}>
+          <Text style={[styles.playbackTime, { color: colors.mutedText }]}>
             {formatDuration(currentTime * 1000)}
           </Text>
 
-          <Text style={styles.playbackTime}>
+          <Text style={[styles.playbackTime, { color: colors.mutedText }]}>
             {formatDuration(duration * 1000)}
           </Text>
         </View>
@@ -176,14 +210,16 @@ function RecordingItem({
             <HugeiconsIcon
               icon={RewindIcon}
               size={27}
-              color="#76618C"
+              color={colors.primary}
               strokeWidth={2}
             />
-            <Text style={styles.skipLabel}>15</Text>
+            <Text style={[styles.skipLabel, { color: colors.primary }]}>
+              15
+            </Text>
           </Pressable>
 
           <Pressable
-            style={styles.playButton}
+            style={[styles.playButton, { backgroundColor: colors.primary }]}
             onPress={handlePlayback}
             accessibilityRole="button"
             accessibilityLabel={
@@ -207,21 +243,27 @@ function RecordingItem({
             <HugeiconsIcon
               icon={FastForwardIcon}
               size={27}
-              color="#76618C"
+              color={colors.primary}
               strokeWidth={2}
             />
-            <Text style={styles.skipLabel}>15</Text>
+            <Text style={[styles.skipLabel, { color: colors.primary }]}>
+              15
+            </Text>
           </Pressable>
         </View>
 
         {isEditing ? (
           <View style={styles.editActions}>
             <Pressable onPress={handleSaveRename}>
-              <Text style={styles.saveButton}>Save</Text>
+              <Text style={[styles.saveButton, { color: colors.primary }]}>
+                Save
+              </Text>
             </Pressable>
 
             <Pressable onPress={handleCancelRename}>
-              <Text style={styles.cancelButton}>Cancel</Text>
+              <Text style={[styles.cancelButton, { color: colors.mutedText }]}>
+                Cancel
+              </Text>
             </Pressable>
           </View>
         ) : (
@@ -232,7 +274,9 @@ function RecordingItem({
                 setIsEditing(true);
               }}
             >
-              <Text style={styles.editButton}>Edit name</Text>
+              <Text style={[styles.editButton, { color: colors.primaryLight }]}>
+                Edit name
+              </Text>
             </Pressable>
 
             <Pressable
@@ -259,7 +303,8 @@ export default function RecordingList({
   onDeleteRecording,
 }: RecordingListProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const { playbackSpeed } = useSettings();
+  const { playbackSpeed, theme } = useSettings();
+  const colors = themeColors[theme];
 
   const filteredRecordings = recordings.filter((recording) =>
     recording.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
@@ -267,14 +312,28 @@ export default function RecordingList({
 
   if (recordings.length === 0) {
     return (
-      <View style={styles.emptyCard}>
-        <View style={styles.emptyIconCircle}>
-          <Text style={styles.emptyIcon}>Your recordings</Text>
+      <View
+        style={[
+          styles.emptyCard,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}
+      >
+        <View
+          style={[
+            styles.emptyIconCircle,
+            { backgroundColor: colors.primarySoft },
+          ]}
+        >
+          <Text style={[styles.emptyIcon, { color: colors.primaryLight }]}>
+            Your recordings
+          </Text>
         </View>
 
-        <Text style={styles.emptyTitle}>Your story starts here</Text>
+        <Text style={[styles.emptyTitle, { color: colors.secondaryText }]}>
+          Your story starts here
+        </Text>
 
-        <Text style={styles.emptyDescription}>
+        <Text style={[styles.emptyDescription, { color: colors.mutedText }]}>
           You haven't saved any recordings yet.
           {"\n"}Your voice notes will appear here.
         </Text>
@@ -285,19 +344,33 @@ export default function RecordingList({
   return (
     <View>
       <TextInput
-        style={styles.searchInput}
+        style={[
+          styles.searchInput,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            color: colors.secondaryText,
+          },
+        ]}
         value={searchQuery}
         onChangeText={setSearchQuery}
         placeholder="Search recordings..."
-        placeholderTextColor="#AAA1AE"
+        placeholderTextColor={colors.mutedText}
         autoCapitalize="none"
         clearButtonMode="while-editing"
       />
 
       {filteredRecordings.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyTitle}>No recordings found</Text>
-          <Text style={styles.emptyDescription}>
+        <View
+          style={[
+            styles.emptyCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.emptyTitle, { color: colors.secondaryText }]}>
+            No recordings found
+          </Text>
+          <Text style={[styles.emptyDescription, { color: colors.mutedText }]}>
             Try searching with a different name.
           </Text>
         </View>
@@ -308,6 +381,7 @@ export default function RecordingList({
               key={recording.id}
               recording={recording}
               playbackSpeed={playbackSpeed}
+              theme={theme}
               onRenameRecording={onRenameRecording}
               onDeleteRecording={onDeleteRecording}
             />
@@ -320,48 +394,39 @@ export default function RecordingList({
 
 const styles = StyleSheet.create({
   searchInput: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#F0ECEF",
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 13,
-    color: "#50465A",
     marginBottom: 12,
   },
   emptyCard: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 22,
     paddingVertical: 34,
     paddingHorizontal: 18,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#F0ECEF",
   },
   emptyIconCircle: {
     width: 58,
     height: 58,
     borderRadius: 29,
-    backgroundColor: "#F2EDF5",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
   },
   emptyIcon: {
     fontSize: 10,
-    color: "#907BA6",
     textAlign: "center",
   },
   emptyTitle: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#50465A",
   },
   emptyDescription: {
     fontSize: 12,
     lineHeight: 20,
-    color: "#99919B",
     textAlign: "center",
     marginTop: 8,
   },
@@ -369,13 +434,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   savedRecordingCard: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 18,
     padding: 15,
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#F0ECEF",
   },
   savedRecordingDetails: {
     flex: 1,
@@ -383,32 +446,26 @@ const styles = StyleSheet.create({
   savedRecordingTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#50465A",
   },
   titleInput: {
     borderWidth: 1,
-    borderColor: "#DCD2E5",
     borderRadius: 8,
     paddingHorizontal: 9,
     paddingVertical: 6,
     fontSize: 13,
-    color: "#50465A",
   },
   savedRecordingDate: {
     fontSize: 10,
-    color: "#99919B",
     marginTop: 5,
   },
   progressTrack: {
     height: 6,
-    backgroundColor: "#F0ECEF",
     borderRadius: 4,
     marginTop: 14,
     overflow: "hidden",
   },
   progressFill: {
     height: 6,
-    backgroundColor: "#907BA6",
     borderRadius: 4,
   },
   timeRow: {
@@ -418,7 +475,6 @@ const styles = StyleSheet.create({
   },
   playbackTime: {
     fontSize: 10,
-    color: "#99919B",
   },
   playbackControls: {
     flexDirection: "row",
@@ -439,14 +495,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     fontSize: 8,
     fontWeight: "700",
-    color: "#76618C",
     top: 16,
   },
   playButton: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "#76618C",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -464,7 +518,6 @@ const styles = StyleSheet.create({
   editButton: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#907BA6",
   },
   deleteButton: {
     fontSize: 11,
@@ -474,11 +527,9 @@ const styles = StyleSheet.create({
   saveButton: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#76618C",
   },
   cancelButton: {
     fontSize: 11,
-    color: "#99919B",
   },
   savedRecordingDuration: {
     display: "none",

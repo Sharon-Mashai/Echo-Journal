@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { formatDuration } from "../utils/formatDuration";
+import { useSettings, themeColors } from "../contexts/SettingsContext";
 
 type RecordingCardProps = {
   isRecording: boolean;
@@ -15,23 +16,42 @@ export default function RecordingCard({
   durationMillis,
   onRecordingButtonPress,
 }: RecordingCardProps) {
+  const { theme } = useSettings();
+  const colors = themeColors[theme];
+
   return (
     <View
-      style={[styles.recordingCard, isRecording && styles.activeRecordingCard]}
+      style={[
+        styles.recordingCard,
+        {
+          backgroundColor: isRecording
+            ? colors.activeSurface
+            : colors.surfaceAlt,
+        },
+      ]}
     >
       <View style={styles.recordingCardTop}>
         <View style={styles.recordingTextContainer}>
-          <Text style={styles.cardEyebrow}>
+          <Text
+            style={[styles.cardEyebrow, { color: colors.recordingEyebrow }]}
+          >
             {isRecording ? "RECORDING IN PROGRESS" : "READY WHEN YOU ARE"}
           </Text>
 
-          <Text style={styles.recordingTitle}>
+          <Text
+            style={[styles.recordingTitle, { color: colors.recordingTitle }]}
+          >
             {isRecording
               ? "Your moment is being captured"
               : "Start a new recording"}
           </Text>
 
-          <Text style={styles.recordingDescription}>
+          <Text
+            style={[
+              styles.recordingDescription,
+              { color: colors.recordingDescription },
+            ]}
+          >
             {isRecording
               ? "Speak freely. Take your time."
               : "Find your moment. Press record."}
@@ -44,8 +64,8 @@ export default function RecordingCard({
               key={index}
               style={[
                 styles.waveBar,
-                { height },
-                isRecording && styles.activeWaveBar,
+                { height, backgroundColor: colors.waveform },
+                isRecording && { backgroundColor: colors.activeWaveform },
               ]}
             />
           ))}
@@ -55,13 +75,16 @@ export default function RecordingCard({
       {isRecording && (
         <View style={styles.timerContainer}>
           <View style={styles.liveDot} />
-          <Text style={styles.timerText}>{formatDuration(durationMillis)}</Text>
+          <Text style={[styles.timerText, { color: colors.timer }]}>
+            {formatDuration(durationMillis)}
+          </Text>
         </View>
       )}
 
       <Pressable
         style={({ pressed }) => [
           styles.recordButton,
+          { backgroundColor: colors.primary },
           isRecording && styles.stopButton,
           pressed && styles.recordButtonPressed,
           isProcessing && styles.disabledButton,
@@ -80,7 +103,7 @@ export default function RecordingCard({
         </Text>
       </Pressable>
 
-      <Text style={styles.recordingHint}>
+      <Text style={[styles.recordingHint, { color: colors.recordingEyebrow }]}>
         {isRecording
           ? "Your voice is being saved as you record."
           : "Take a breath. Your space is ready."}
@@ -91,13 +114,9 @@ export default function RecordingCard({
 
 const styles = StyleSheet.create({
   recordingCard: {
-    backgroundColor: "#EAE3F0",
     borderRadius: 25,
     padding: 22,
     marginBottom: 36,
-  },
-  activeRecordingCard: {
-    backgroundColor: "#E4D9EC",
   },
   recordingCardTop: {
     flexDirection: "row",
@@ -112,18 +131,15 @@ const styles = StyleSheet.create({
   cardEyebrow: {
     fontSize: 9,
     fontWeight: "700",
-    color: "#89769B",
     letterSpacing: 1.4,
     marginBottom: 9,
   },
   recordingTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#44394F",
   },
   recordingDescription: {
     fontSize: 12,
-    color: "#887D91",
     marginTop: 6,
   },
   waveform: {
@@ -135,10 +151,6 @@ const styles = StyleSheet.create({
   waveBar: {
     width: 4,
     borderRadius: 5,
-    backgroundColor: "#B09BC4",
-  },
-  activeWaveBar: {
-    backgroundColor: "#80669B",
   },
   timerContainer: {
     flexDirection: "row",
@@ -156,12 +168,10 @@ const styles = StyleSheet.create({
   timerText: {
     fontSize: 23,
     fontWeight: "700",
-    color: "#51415F",
     fontVariant: ["tabular-nums"],
   },
   recordButton: {
     height: 54,
-    backgroundColor: "#76618C",
     borderRadius: 16,
     flexDirection: "row",
     justifyContent: "center",
@@ -195,7 +205,6 @@ const styles = StyleSheet.create({
   },
   recordingHint: {
     fontSize: 11,
-    color: "#897D93",
     textAlign: "center",
     marginTop: 13,
   },

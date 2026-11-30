@@ -15,9 +15,12 @@ import RecordingCard from "../components/RecordingCard";
 import RecordingList from "../components/RecordingList";
 import { useAudioRecording } from "../hooks/useAudioRecording";
 import SettingsScreen from "./SettingsScreen";
+import { useSettings, themeColors } from "../contexts/SettingsContext";
 
 export default function HomeScreen() {
   const [showSettings, setShowSettings] = useState(false);
+  const { theme } = useSettings();
+  const colors = themeColors[theme];
 
   const {
     recordings,
@@ -33,8 +36,10 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="dark" />
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
+      <StatusBar style={theme === "dark" ? "light" : "dark"} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -43,12 +48,19 @@ export default function HomeScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.appName}>echo journal</Text>
-            <Text style={styles.headerSubtitle}>Your voice, your moments.</Text>
+            <Text style={[styles.appName, { color: colors.text }]}>
+              echo journal
+            </Text>
+            <Text style={[styles.headerSubtitle, { color: colors.subtitle }]}>
+              Your voice, your moments.
+            </Text>
           </View>
 
           <Pressable
-            style={styles.profileCircle}
+            style={[
+              styles.profileCircle,
+              { backgroundColor: colors.iconBackground },
+            ]}
             onPress={() => setShowSettings(true)}
             accessibilityRole="button"
             accessibilityLabel="Open settings"
@@ -56,7 +68,7 @@ export default function HomeScreen() {
             <HugeiconsIcon
               icon={Settings01Icon}
               size={23}
-              color="#76628B"
+              color={colors.primary}
               strokeWidth={1.8}
             />
           </Pressable>
@@ -64,13 +76,17 @@ export default function HomeScreen() {
 
         {/* Welcome section */}
         <View style={styles.welcomeSection}>
-          <Text style={styles.greeting}>A little space for you</Text>
+          <Text style={[styles.greeting, { color: colors.primaryLight }]}>
+            A little space for you
+          </Text>
 
-          <Text style={styles.welcomeTitle}>
+          <Text style={[styles.welcomeTitle, { color: colors.text }]}>
             Capture the moments{"\n"}worth remembering.
           </Text>
 
-          <Text style={styles.welcomeDescription}>
+          <Text
+            style={[styles.welcomeDescription, { color: colors.secondaryText }]}
+          >
             Your thoughts, stories and memories,{"\n"}one recording at a time.
           </Text>
         </View>
@@ -86,14 +102,23 @@ export default function HomeScreen() {
         {/* Library heading */}
         <View style={styles.sectionHeader}>
           <View>
-            <Text style={styles.sectionTitle}>Your recordings</Text>
-            <Text style={styles.sectionSubtitle}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Your recordings
+            </Text>
+            <Text style={[styles.sectionSubtitle, { color: colors.subtitle }]}>
               All your favourite moments in one place.
             </Text>
           </View>
 
-          <View style={styles.countBadge}>
-            <Text style={styles.countText}>{recordings.length}</Text>
+          <View
+            style={[
+              styles.countBadge,
+              { backgroundColor: colors.countBackground },
+            ]}
+          >
+            <Text style={[styles.countText, { color: colors.primary }]}>
+              {recordings.length}
+            </Text>
           </View>
         </View>
 
@@ -105,7 +130,9 @@ export default function HomeScreen() {
         />
 
         {/* Footer */}
-        <Text style={styles.footer}>Made for your moments ♡</Text>
+        <Text style={[styles.footer, { color: colors.footer }]}>
+          Made for your moments ♡
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -114,7 +141,6 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#FAF8F5",
   },
   scrollContent: {
     paddingHorizontal: 24,
@@ -133,12 +159,10 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 23,
     fontWeight: "800",
-    color: "#40364D",
     letterSpacing: -0.8,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "#938B98",
     marginTop: 3,
     letterSpacing: 0.3,
   },
@@ -146,7 +170,6 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 22,
-    backgroundColor: "#E9E2F0",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -156,7 +179,6 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#907BA6",
     letterSpacing: 1,
     marginBottom: 12,
   },
@@ -164,13 +186,11 @@ const styles = StyleSheet.create({
     fontSize: 31,
     lineHeight: 39,
     fontWeight: "700",
-    color: "#40364D",
     letterSpacing: -0.9,
   },
   welcomeDescription: {
     fontSize: 14,
     lineHeight: 22,
-    color: "#8C8490",
     marginTop: 12,
   },
   sectionHeader: {
@@ -182,29 +202,24 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 19,
     fontWeight: "700",
-    color: "#40364D",
   },
   sectionSubtitle: {
     fontSize: 12,
-    color: "#98909A",
     marginTop: 5,
   },
   countBadge: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F0EBF3",
     justifyContent: "center",
     alignItems: "center",
   },
   countText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#76618C",
   },
   footer: {
     fontSize: 11,
-    color: "#B0A7B1",
     textAlign: "center",
     marginTop: 30,
   },

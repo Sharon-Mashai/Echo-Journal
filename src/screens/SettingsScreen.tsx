@@ -1,3 +1,4 @@
+
 import {
   SafeAreaView,
   ScrollView,
@@ -9,8 +10,10 @@ import {
 
 import {
   useSettings,
+  themeColors,
   type RecordingQuality,
   type PlaybackSpeed,
+  type AppTheme,
 } from "../contexts/SettingsContext";
 
 type SettingsScreenProps = {
@@ -21,9 +24,13 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
   const {
     recordingQuality,
     playbackSpeed,
+    theme,
     setRecordingQuality,
     setPlaybackSpeed,
+    setTheme,
   } = useSettings();
+
+  const colors = themeColors[theme];
 
   const qualityOptions: {
     label: string;
@@ -44,26 +51,117 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
 
   const speedOptions: PlaybackSpeed[] = [0.5, 1, 1.5, 2];
 
+  const themeOptions: { label: string; value: AppTheme; description: string }[] =
+    [
+      {
+        label: "Light mode",
+        value: "light",
+        description: "Keep the warm, light appearance.",
+      },
+      {
+        label: "Dark mode",
+        value: "dark",
+        description: "A darker appearance that's comfortable in low light.",
+      },
+    ];
+
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <Pressable onPress={onBack} style={styles.backButton}>
-          <Text style={styles.backText}>‹ Back</Text>
+          <Text style={[styles.backText, { color: colors.primary }]}>
+            ‹ Back
+          </Text>
         </Pressable>
 
         <View style={styles.heading}>
-          <Text style={styles.title}>Settings</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
+          <Text style={[styles.subtitle, { color: colors.subtitle }]}>
             Make Echo Journal work the way you like.
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recording quality</Text>
-          <Text style={styles.sectionDescription}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Appearance
+          </Text>
+          <Text
+            style={[styles.sectionDescription, { color: colors.subtitle }]}
+          >
+            Choose how Echo Journal looks.
+          </Text>
+
+          {themeOptions.map((option) => {
+            const isSelected = theme === option.value;
+
+            return (
+              <Pressable
+                key={option.value}
+                style={[
+                  styles.optionCard,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
+                  isSelected && {
+                    borderColor: colors.primaryLight,
+                    backgroundColor: colors.primarySoft,
+                  },
+                ]}
+                onPress={() => setTheme(option.value)}
+              >
+                <View style={styles.optionTextContainer}>
+                  <Text
+                    style={[styles.optionTitle, { color: colors.secondaryText }]}
+                  >
+                    {option.label}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.optionDescription,
+                      { color: colors.mutedText },
+                    ]}
+                  >
+                    {option.description}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.radioOuter,
+                    {
+                      borderColor: isSelected
+                        ? colors.primary
+                        : colors.mutedText,
+                    },
+                  ]}
+                >
+                  {isSelected && (
+                    <View
+                      style={[
+                        styles.radioInner,
+                        { backgroundColor: colors.primary },
+                      ]}
+                    />
+                  )}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Recording quality
+          </Text>
+          <Text
+            style={[styles.sectionDescription, { color: colors.subtitle }]}
+          >
             Choose the audio quality for your voice notes.
           </Text>
 
@@ -73,12 +171,31 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
             return (
               <Pressable
                 key={option.value}
-                style={[styles.optionCard, isSelected && styles.selectedOption]}
+                style={[
+                  styles.optionCard,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
+                  isSelected && {
+                    borderColor: colors.primaryLight,
+                    backgroundColor: colors.primarySoft,
+                  },
+                ]}
                 onPress={() => setRecordingQuality(option.value)}
               >
                 <View style={styles.optionTextContainer}>
-                  <Text style={styles.optionTitle}>{option.label}</Text>
-                  <Text style={styles.optionDescription}>
+                  <Text
+                    style={[styles.optionTitle, { color: colors.secondaryText }]}
+                  >
+                    {option.label}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.optionDescription,
+                      { color: colors.mutedText },
+                    ]}
+                  >
                     {option.description}
                   </Text>
                 </View>
@@ -86,10 +203,21 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
                 <View
                   style={[
                     styles.radioOuter,
-                    isSelected && styles.radioSelected,
+                    {
+                      borderColor: isSelected
+                        ? colors.primary
+                        : colors.mutedText,
+                    },
                   ]}
                 >
-                  {isSelected && <View style={styles.radioInner} />}
+                  {isSelected && (
+                    <View
+                      style={[
+                        styles.radioInner,
+                        { backgroundColor: colors.primary },
+                      ]}
+                    />
+                  )}
                 </View>
               </Pressable>
             );
@@ -97,8 +225,12 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Playback speed</Text>
-          <Text style={styles.sectionDescription}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Playback speed
+          </Text>
+          <Text
+            style={[styles.sectionDescription, { color: colors.subtitle }]}
+          >
             Choose how quickly your recordings play.
           </Text>
 
@@ -111,14 +243,23 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
                   key={speed}
                   style={[
                     styles.speedButton,
-                    isSelected && styles.selectedSpeedButton,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                    isSelected && {
+                      backgroundColor: colors.primary,
+                      borderColor: colors.primary,
+                    },
                   ]}
                   onPress={() => setPlaybackSpeed(speed)}
                 >
                   <Text
                     style={[
                       styles.speedText,
-                      isSelected && styles.selectedSpeedText,
+                      {
+                        color: isSelected ? "#FFFFFF" : colors.primary,
+                      },
                     ]}
                   >
                     {speed}×
@@ -129,7 +270,9 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
           </View>
         </View>
 
-        <Text style={styles.footer}>Made for your moments ♡</Text>
+        <Text style={[styles.footer, { color: colors.footer }]}>
+          Made for your moments ♡
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -138,7 +281,6 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#FAF8F5",
   },
   scrollContent: {
     paddingHorizontal: 24,
@@ -156,7 +298,6 @@ const styles = StyleSheet.create({
   backText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#76618C",
   },
   heading: {
     marginTop: 24,
@@ -165,12 +306,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 29,
     fontWeight: "700",
-    color: "#40364D",
     letterSpacing: -0.8,
   },
   subtitle: {
     fontSize: 13,
-    color: "#938B98",
     marginTop: 7,
   },
   section: {
@@ -179,28 +318,20 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#40364D",
   },
   sectionDescription: {
     fontSize: 12,
-    color: "#938B98",
     marginTop: 6,
     marginBottom: 14,
   },
   optionCard: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#F0ECEF",
     padding: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 10,
-  },
-  selectedOption: {
-    borderColor: "#907BA6",
-    backgroundColor: "#F5F1F7",
   },
   optionTextContainer: {
     flex: 1,
@@ -209,11 +340,9 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#50465A",
   },
   optionDescription: {
     fontSize: 11,
-    color: "#99919B",
     marginTop: 5,
   },
   radioOuter: {
@@ -221,18 +350,13 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: "#C9BFCE",
     alignItems: "center",
     justifyContent: "center",
-  },
-  radioSelected: {
-    borderColor: "#76618C",
   },
   radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#76618C",
   },
   speedOptions: {
     flexDirection: "row",
@@ -242,26 +366,15 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 13,
     borderRadius: 12,
-    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#F0ECEF",
     alignItems: "center",
-  },
-  selectedSpeedButton: {
-    backgroundColor: "#76618C",
-    borderColor: "#76618C",
   },
   speedText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#76618C",
-  },
-  selectedSpeedText: {
-    color: "#FFFFFF",
   },
   footer: {
     fontSize: 11,
-    color: "#B0A7B1",
     textAlign: "center",
     marginTop: 12,
   },
